@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#113d32">
+  <title>RoofDraw · Rainwater tank planner</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="rainfall.js"></script>
+  <script defer src="reference-rain.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<a class="skip" href="#garden">Skip to garden settings</a>
+<header class="mast">
+  <div class="shell mast-inner">
+    <a class="brand" href="#top" aria-label="RoofDraw home"><span class="brand-mark" aria-hidden="true">◒</span> RoofDraw</a>
+    <span class="mast-description">Community garden planning</span>
+    <button type="button" id="print" disabled>Print design card <span aria-hidden="true">↗</span></button>
+  </div>
+</header>
+<main class="shell" id="top">
+  <section class="intro" aria-labelledby="headline">
+    <div>
+      <h1 id="headline">Size a tank for <em>your garden.</em></h1>
+      <p>Replay a year of Singapore rainfall to find how much tap water your roof could replace.</p>
+    </div>
+    <div class="record"><span class="record-dot" aria-hidden="true"></span><div><b id="record-site">Singapore rainfall</b><small id="record-span">Daily observations</small></div></div>
+  </section>
+  <div class="workspace">
+    <section class="controls panel" id="garden" aria-labelledby="settings-title">
+      <h2 id="settings-title">Garden settings</h2>
+      <form id="settings" novalidate>
+        <label for="area">Roof collection area</label>
+        <div class="number"><input id="area" type="number" min="0.1" max="10000" step="any" value="20" required><span>m²</span></div>
+        <label for="demand">Daily watering demand</label>
+        <div class="number"><input id="demand" type="number" min="0.1" max="100000" step="any" value="70" required><span>L/day</span></div>
+        <label for="efficiency">Collection efficiency</label>
+        <div class="number"><input id="efficiency" type="number" min="0" max="100" step="any" value="80" required><span>%</span></div>
+        <label for="capacity">Current tank capacity</label>
+        <div class="number"><input id="capacity" type="number" min="0" max="10000000" step="1" value="200" required><span>L</span></div>
+        <div class="target-control">
+          <label for="target">Tap water replacement target</label>
+          <div class="range-row"><input id="target" type="range" min="0" max="100" value="70"><output for="target" id="target-value">70%</output></div>
+        </div>
+        <button type="button" id="reset">Reset settings</button>
+      </form>
+    </section>
+    <div class="report">
+      <div id="notice" role="status" class="notice" hidden></div>
+      <div id="results" hidden>
+        <section class="decision" aria-labelledby="decision-label">
+          <div class="decision-copy"><h2 id="decision-label">Smallest tank that meets your target</h2>
+            <div class="result-number"><strong id="recommended">—</strong><span id="capacity-unit"> L</span></div>
+            <p id="summary"></p>
+            <button id="attainable" type="button" hidden>Use attainable target</button>
+          </div>
+          <div class="tank-figure">
+            <div class="tank-top" aria-hidden="true"></div><div class="tank-body" aria-hidden="true"><i></i><i></i><i></i><div class="tank-fill" id="tank-fill"></div></div>
+            <div class="tank-feet" aria-hidden="true"></div><span id="tank-label">CLOSING STORAGE</span>
+          </div>
+        </section>
+        <section class="comparison panel" aria-labelledby="compare-title">
+          <h2 id="compare-title">What changes with a tank?</h2>
+          <p class="subtle">Modelled across the full rainfall record.</p>
+          <table><thead><tr><th scope="col">Scenario</th><th scope="col">Tap water<br>replaced</th><th scope="col">Full watering<br>days</th><th scope="col">Overflow</th></tr></thead><tbody id="comparison-rows"></tbody></table>
+          <p class="boundary" id="boundary"></p>
+        </section>
+        <section class="curve panel" aria-labelledby="curve-title">
+          <h2 id="curve-title">Capacity vs. water replaced</h2>
+          <p class="subtle">Each point replays the same daily rainfall at a different tank size.</p>
+          <div id="chart"></div>
+          <div class="legend"><span><i class="line-key"></i> Annual demand covered</span><span><i class="target-key"></i> Target</span></div>
+        </section>
+        <section class="references panel" aria-labelledby="reference-title">
+          <h2 id="reference-title">Check two other rainfall years</h2>
+          <p class="subtle" id="reference-intro"></p>
+          <div class="replay-years" id="reference-results"></div>
+          <p class="replay-summary" id="robust-size"></p>
+        </section>
+      </div>
+    </div>
+  </div>
+  <details id="method"><summary>How the model works</summary>
+    <div class="method-body"><p>Start the replay with an empty tank. For each day, multiply the station’s rain in millimetres by the roof area in square metres and collection efficiency. One millimetre on one square metre gives one litre. Add the captured rain, spill any volume above capacity, then withdraw up to the daily watering demand. The remaining water carries over to the next day.</p>
+    <p>Coverage is the volume supplied by the tank divided by annual watering demand. A full watering day is one when the tank supplies the entire day’s demand. A binary search finds the smallest whole-litre tank reaching the selected coverage. The historical replay assumes constant demand, collection before watering, and no additional storage losses.</p>
+    </div>
+  </details>
+  <footer class="credit"><p id="source-credit"></p></footer>
+</main>
+<p class="sr" role="status" id="announcement"></p>
+<noscript><p>Enable JavaScript to run the daily rainfall model.</p></noscript>
+</body>
+</html>
